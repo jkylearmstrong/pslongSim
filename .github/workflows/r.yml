@@ -45,7 +45,8 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           # MLPScore is an optional, GitHub-only Suggests, so pak can't resolve it
-          extra-packages: any::rcmdcheck, MLPScore=?ignore
+          # xgboost, also an optional Suggests, needs R >= 4.3 (oldrel-4 is older)
+          extra-packages: any::rcmdcheck, MLPScore=?ignore, xgboost=?ignore-before-r=4.3.0
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
