@@ -111,10 +111,12 @@ dat <- generate_longitudinal_data(
 ### Basis-Breaking Non-Linear Forms
 
 `pslongSim` supports flexible non-linear terms that are tree-friendly
-but linear-hostile: - **Multi-way interactions**:
-`Age:SideEffect:Biomarker` - **Step thresholds**:
-`step(Age, 65):SideEffect` - **Quadratics / U-shapes**: `I(Age^2)` -
-**Logic regions**: `xor(SideEffect, Compliant)`
+but linear-hostile:
+
+- **Multi-way interactions**: `Age:SideEffect:Biomarker`
+- **Step thresholds**: `step(Age, 65):SideEffect`
+- **Quadratics / U-shapes**: `I(Age^2)`
+- **Logic regions**: `xor(SideEffect, Compliant)`
 
 ### Treatment-Confounder Feedback
 
@@ -131,6 +133,15 @@ dat <- generate_longitudinal_data(
 ```
 
 See `vignette("getting-started")` for a full walkthrough.
+
+## Related Packages
+
+`pslongSim` generates synthetic data that can stand in for protected
+clinical data wherever a public example or test needs to look clinically
+realistic. It is part of the same family of public packages as
+[TempleCBE](https://github.com/jkylearmstrong/TempleCBE),
+[omop-duck-db](https://github.com/jkylearmstrong/omop-duck-db), and
+`MLPScore`.
 
 ## R Package Structure
 
@@ -150,6 +161,11 @@ targets::tar_read(summary_cox)
 ```
 
 ## Development
+
+See
+[CONTRIBUTING.md](https://github.com/jkylearmstrong/pslongSim/blob/main/.github/CONTRIBUTING.md)
+for how to report a bug, set up a development copy, and open a pull
+request.
 
 `pslongSim` is developed **independently** of `MLPScore` — each repo
 releases on its own cadence and neither requires lockstep changes in the

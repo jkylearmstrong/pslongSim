@@ -36,15 +36,14 @@ cat("  [ ] Fix any ERRORS, WARNINGS, or NOTES\n")
 cat("  [ ] Confirm all tests pass\n\n")
 
 # Step 4: Update NEWS & README.Rmd
-cat("STEP 4: Update NEWS & README.Rmd (quarto::quarto_render)\n")
+cat("STEP 4: Update NEWS & README.Rmd (devtools::build_readme)\n")
 cat("------\n")
 cat("Actions:\n")
 cat("  [ ] Edit NEWS.md with major changes/fixes in this release\n")
 cat("  [ ] Edit README.Rmd with updates to examples/documentation\n")
-cat("  [ ] Render README: quarto::quarto_render('README.Rmd')\n")
-cat("      (or: rmarkdown::render('README.Rmd') for standard Rmd)\n")
+cat("  [ ] Render README.md: devtools::build_readme()\n")
 cat(
-  "  [ ] Commit: git add NEWS.md README.* && git commit -m 'Update NEWS and README'\n\n"
+  "  [ ] Commit: git add NEWS.md README.Rmd README.md && git commit -m 'Update NEWS and README'\n\n"
 )
 
 # Step 5: Update version
