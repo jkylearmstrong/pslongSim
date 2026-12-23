@@ -14,5 +14,8 @@ _targets/
 # Documentation site
 docs/
 
+# HTML preview of the README (README.md is the rendered copy)
+README.html
+
 # Built package tarballs
 *.tar.gz
