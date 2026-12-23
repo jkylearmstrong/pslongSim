@@ -14,10 +14,14 @@ test_that("pipeline parameter naming is consistent", {
 })
 
 test_that("pipeline validates inputs", {
-  expect_error(make_default_simulation_targets(num_patients = 0),
-               "must be positive")
-  expect_error(make_default_simulation_targets(num_visits = -1),
-               "must be positive")
+  expect_error(
+    make_default_simulation_targets(num_patients = 0),
+    "must be positive"
+  )
+  expect_error(
+    make_default_simulation_targets(num_visits = -1),
+    "must be positive"
+  )
 })
 
 test_that("pipeline accepts non_linear_feature and nonlin_coefs parameters", {

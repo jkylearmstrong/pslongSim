@@ -43,7 +43,9 @@ cat("  [ ] Edit NEWS.md with major changes/fixes in this release\n")
 cat("  [ ] Edit README.Rmd with updates to examples/documentation\n")
 cat("  [ ] Render README: quarto::quarto_render('README.Rmd')\n")
 cat("      (or: rmarkdown::render('README.Rmd') for standard Rmd)\n")
-cat("  [ ] Commit: git add NEWS.md README.* && git commit -m 'Update NEWS and README'\n\n")
+cat(
+  "  [ ] Commit: git add NEWS.md README.* && git commit -m 'Update NEWS and README'\n\n"
+)
 
 # Step 5: Update version
 cat("STEP 5: Update version\n")
@@ -56,7 +58,9 @@ cat("    - Minor (features):     0.4.0\n")
 cat("    - Major (breaking):     1.0.0\n\n")
 cat("Actions:\n")
 cat("  [ ] Edit DESCRIPTION: change Version = 'X.Y.Z'\n")
-cat("  [ ] Commit: git add DESCRIPTION && git commit -m 'Bump version to X.Y.Z'\n\n")
+cat(
+  "  [ ] Commit: git add DESCRIPTION && git commit -m 'Bump version to X.Y.Z'\n\n"
+)
 
 # Step 6: Document + pkgdown
 cat("STEP 6: Document + pkgdown\n")
@@ -65,7 +69,9 @@ cat("Actions:\n")
 cat("  [ ] Update roxygen: devtools::document()\n")
 cat("  [ ] Build site: pkgdown::build_site()\n")
 cat("  [ ] Review docs/ directory\n")
-cat("  [ ] Commit: git add man/ NAMESPACE docs/ && git commit -m 'Update documentation'\n\n")
+cat(
+  "  [ ] Commit: git add man/ NAMESPACE docs/ && git commit -m 'Update documentation'\n\n"
+)
 
 # Step 7: Build + run checks
 cat("STEP 7: Build + run checks\n")
@@ -81,13 +87,17 @@ cat("STEP 8: Commit\n")
 cat("------\n")
 cat("  [ ] Review all changes: git log --oneline (last 5 commits)\n")
 cat("  [ ] Confirm all staged: git add -A && git status\n")
-cat("  [ ] Final commit (if any unstaged changes): git commit -m 'Release prep X.Y.Z'\n\n")
+cat(
+  "  [ ] Final commit (if any unstaged changes): git commit -m 'Release prep X.Y.Z'\n\n"
+)
 
 # Step 9: Tag (if releasing)
 cat("STEP 9: Tag (if releasing)\n")
 cat("------\n")
 cat("Actions:\n")
-cat("  [ ] Create annotated tag: git tag -a v<VERSION> -m 'Release version <VERSION>'\n")
+cat(
+  "  [ ] Create annotated tag: git tag -a v<VERSION> -m 'Release version <VERSION>'\n"
+)
 cat("  [ ] Example: git tag -a v0.3.7 -m 'Release version 0.3.7'\n")
 cat("  [ ] View: git tag -l\n\n")
 
@@ -97,7 +107,9 @@ cat("------\n")
 cat("Actions:\n")
 cat("  [ ] Push commits: git push origin main\n")
 cat("  [ ] Push tags: git push origin --tags\n")
-cat("  [ ] Verify on GitHub: browse to https://github.com/jkylearmstrong/pslongSim/releases\n")
+cat(
+  "  [ ] Verify on GitHub: browse to https://github.com/jkylearmstrong/pslongSim/releases\n"
+)
 cat("  [ ] (Optional) Submit to CRAN if appropriate\n\n")
 
 cat("========== RELEASE WORKFLOW COMPLETE ==========\n\n")

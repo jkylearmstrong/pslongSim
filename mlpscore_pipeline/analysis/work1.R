@@ -1,8 +1,7 @@
 library(MLPScore)
 
 
-
-## Estimating PS of adherence #### 
+## Estimating PS of adherence ####
 # PS model: P(Compliant_it = 1 | X_it)
 fit_ps <- glm(
   Compliant ~ Treatment + Age + GenderMale + VisitNumber,
@@ -14,12 +13,21 @@ dat$ps_hat <- as.numeric(predict(fit_ps, type = "response"))
 
 # Stabilized weights: numerator can be marginal P(C=1 | VisitNumber) for stability
 marg <- aggregate(Compliant ~ VisitNumber, data = dat, FUN = mean)
-dat <- merge(dat, setNames(marg, c("VisitNumber", "p_marg")), by = "VisitNumber", all.x = TRUE, sort = FALSE)
+dat <- merge(
+  dat,
+  setNames(marg, c("VisitNumber", "p_marg")),
+  by = "VisitNumber",
+  all.x = TRUE,
+  sort = FALSE
+)
 
 # For binary compliance, stabilized IPTW:
 # w = [p_marg]^C * [1-p_marg]^(1-C) / [ps_hat]^C / [1-ps_hat]^(1-C)
-dat$w <- with(dat, (p_marg^Compliant * (1 - p_marg)^(1 - Compliant)) /
-                (pmax(ps_hat, 1e-6)^Compliant * pmax(1 - ps_hat, 1e-6)^(1 - Compliant)))
+dat$w <- with(
+  dat,
+  (p_marg^Compliant * (1 - p_marg)^(1 - Compliant)) /
+    (pmax(ps_hat, 1e-6)^Compliant * pmax(1 - ps_hat, 1e-6)^(1 - Compliant))
+)
 
 # Weighted mixed effects model (effect of Treatment accounting for adherence via IPTW)
 # Outcome modeled as a function of Treatment + time, random intercept by patient, weights = IPTW
@@ -27,15 +35,21 @@ dat$w <- with(dat, (p_marg^Compliant * (1 - p_marg)^(1 - Compliant)) /
 #       or survey-weighted methods. Here, we show lmer with weights as an approximation.
 if (requireNamespace("lme4", quietly = TRUE)) {
   library(lme4)
-  m_w <- lmer(Outcome ~ Treatment + VisitNumber + (1 | PatientID), data = dat, weights = w)
+  m_w <- lmer(
+    Outcome ~ Treatment + VisitNumber + (1 | PatientID),
+    data = dat,
+    weights = w
+  )
   summary(m_w)
 }
 
 
-## Example ML PS #### 
+## Example ML PS ####
 if (requireNamespace("xgboost", quietly = TRUE)) {
   library(xgboost)
-  X <- model.matrix(~ Treatment + Age + GenderMale + VisitNumber, data = dat)[, -1]
+  X <- model.matrix(~ Treatment + Age + GenderMale + VisitNumber, data = dat)[,
+    -1
+  ]
   dtrain <- xgb.DMatrix(data = X, label = dat$Compliant)
   xgb_ps <- xgboost(
     data = dtrain,

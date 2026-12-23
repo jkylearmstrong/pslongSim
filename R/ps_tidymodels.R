@@ -24,22 +24,29 @@
 #' rec <- ps_recipe(dat)
 #' rec
 #' @export
-ps_recipe <- function(df,
-                      outcome = "Compliant",
-                      predictors = NULL) {
+ps_recipe <- function(df, outcome = "Compliant", predictors = NULL) {
   stopifnot(
-    "`outcome` must be a single character string." = is.character(outcome) && length(outcome) == 1L,
+    "`outcome` must be a single character string." = is.character(outcome) &&
+      length(outcome) == 1L,
     "`outcome` must be a column in `df`." = outcome %in% names(df)
   )
 
   if (is.null(predictors)) {
-    predictors <- c("Treatment", "VisitNumber", "Age", "GenderMale",
-                    "SideEffect", "Biomarker")
+    predictors <- c(
+      "Treatment",
+      "VisitNumber",
+      "Age",
+      "GenderMale",
+      "SideEffect",
+      "Biomarker"
+    )
   }
   missing_preds <- setdiff(predictors, names(df))
   if (length(missing_preds) > 0L) {
-    stop("ps_recipe: missing predictor column(s): ",
-         paste(missing_preds, collapse = ", "))
+    stop(
+      "ps_recipe: missing predictor column(s): ",
+      paste(missing_preds, collapse = ", ")
+    )
   }
 
   if (!is.factor(df[[outcome]])) {
@@ -78,14 +85,18 @@ ps_model_spec <- function(model = c("glm", "xgboost", "ranger"), tune = FALSE) {
   if (model == "xgboost") {
     require_suggested("xgboost")
     spec <- parsnip::boost_tree(trees = 500, learn_rate = 0.05, tree_depth = 4)
-    if (tune) spec <- parsnip::set_args(spec, mtry = tune::tune())
+    if (tune) {
+      spec <- parsnip::set_args(spec, mtry = tune::tune())
+    }
     spec |>
       parsnip::set_mode("classification") |>
       parsnip::set_engine("xgboost")
   } else if (model == "ranger") {
     require_suggested("ranger")
     spec <- parsnip::rand_forest(trees = 1000, min_n = 10)
-    if (tune) spec <- parsnip::set_args(spec, mtry = tune::tune())
+    if (tune) {
+      spec <- parsnip::set_args(spec, mtry = tune::tune())
+    }
     spec |>
       parsnip::set_mode("classification") |>
       parsnip::set_engine("ranger", probability = TRUE)
@@ -121,13 +132,15 @@ ps_model_spec <- function(model = c("glm", "xgboost", "ranger"), tune = FALSE) {
 #' ps <- fit_ps_tidymodels(dat, model = "glm")
 #' range(ps$ps_hat)
 #' @export
-fit_ps_tidymodels <- function(df,
-                               model = c("glm", "xgboost", "ranger"),
-                               outcome = "Compliant",
-                               predictors = NULL,
-                               tune_ps = FALSE,
-                               resamples = NULL,
-                               grid = 20L) {
+fit_ps_tidymodels <- function(
+  df,
+  model = c("glm", "xgboost", "ranger"),
+  outcome = "Compliant",
+  predictors = NULL,
+  tune_ps = FALSE,
+  resamples = NULL,
+  grid = 20L
+) {
   model <- match.arg(model)
 
   validate_columns(df, outcome, "fit_ps_tidymodels")
@@ -136,13 +149,17 @@ fit_ps_tidymodels <- function(df,
   }
   n_levels <- nlevels(df[[outcome]])
   if (n_levels != 2L) {
-    stop("fit_ps_tidymodels: `outcome` must have exactly 2 levels, got ", n_levels, ".")
+    stop(
+      "fit_ps_tidymodels: `outcome` must have exactly 2 levels, got ",
+      n_levels,
+      "."
+    )
   }
   validate_min_rows(df, 10L, "fit_ps_tidymodels")
 
-  rec  <- ps_recipe(df, outcome = outcome, predictors = predictors)
+  rec <- ps_recipe(df, outcome = outcome, predictors = predictors)
   spec <- ps_model_spec(model, tune = tune_ps)
-  wf   <- workflows::workflow() |>
+  wf <- workflows::workflow() |>
     workflows::add_model(spec) |>
     workflows::add_recipe(rec)
 
@@ -152,7 +169,7 @@ fit_ps_tidymodels <- function(df,
     if (is.null(resamples)) {
       resamples <- rsample::vfold_cv(df, v = 5, strata = outcome)
     }
-    
+
     # Pre-bake recipe to determine number of predictors for mtry finalization
     rec_prepped <- recipes::prep(rec, training = df)
     baked_df <- recipes::bake(rec_prepped, new_data = NULL)
@@ -160,7 +177,8 @@ fit_ps_tidymodels <- function(df,
     mtry_param <- dials::mtry(c(1L, as.integer(num_preds)))
 
     tune_res <- tune::tune_grid(
-      wf, resamples = resamples,
+      wf,
+      resamples = resamples,
       grid = if (is.numeric(grid)) {
         dials::grid_regular(mtry_param, levels = grid)
       } else {
@@ -170,8 +188,8 @@ fit_ps_tidymodels <- function(df,
       metrics = yardstick::metric_set(yardstick::roc_auc)
     )
     best <- tune::select_best(tune_res, "roc_auc")
-    fit  <- tune::finalize_workflow(wf, parameters = best)
-    fit  <- parsnip::fit(fit, data = df)
+    fit <- tune::finalize_workflow(wf, parameters = best)
+    fit <- parsnip::fit(fit, data = df)
   }
 
   preds <- predict(fit, new_data = df, type = "prob")
@@ -179,16 +197,30 @@ fit_ps_tidymodels <- function(df,
   # (the "event" / "compliant" class).  tidymodels names columns as
   # .pred_<level>; we find the column matching the second level name.
   level2 <- levels(df[[outcome]])[2L]
-  standard_positives <- c("1", "TRUE", "yes", "Yes", "Y", "Compliant", "Success", "compliant", "true")
+  standard_positives <- c(
+    "1",
+    "TRUE",
+    "yes",
+    "Yes",
+    "Y",
+    "Compliant",
+    "Success",
+    "compliant",
+    "true"
+  )
   if (!(level2 %in% standard_positives)) {
-    warning("fit_ps_tidymodels: modeling probability of the second factor level ('", level2, 
-            "'). Ensure this represents the target event.", call. = FALSE)
+    warning(
+      "fit_ps_tidymodels: modeling probability of the second factor level ('",
+      level2,
+      "'). Ensure this represents the target event.",
+      call. = FALSE
+    )
   }
   pred_col <- paste0(".pred_", level2)
   if (!pred_col %in% names(preds)) {
     # Fallback: take the last .pred_* column
     pred_cols <- grep("^\\.pred_", names(preds), value = TRUE)
-    pred_col  <- pred_cols[length(pred_cols)]
+    pred_col <- pred_cols[length(pred_cols)]
   }
   ps_hat <- as.numeric(preds[[pred_col]])
 
