@@ -6,15 +6,18 @@ test_that("non-linear feature is undetectable by linear regression", {
   demo <- generate_patient_data_demographic(num_patients = n, n_cohorts = 3)
   trt_map <- define_treatment_map(
     levels(demo$Treatment),
-    adh_shift  = c(Treatment_1 = 0, Treatment_2 = -0.5, Treatment_3 = -0.9),
-    out_effect = c(Treatment_1 = 0, Treatment_2 = 0.3,  Treatment_3 = 0.7),
-    logHR      = c(Treatment_1 = 0, Treatment_2 = -0.2, Treatment_3 = -0.5),
-    se_shift   = c(Treatment_1 = 0, Treatment_2 = 0.2,  Treatment_3 = 0.4)
+    adh_shift = c(Treatment_1 = 0, Treatment_2 = -0.5, Treatment_3 = -0.9),
+    out_effect = c(Treatment_1 = 0, Treatment_2 = 0.3, Treatment_3 = 0.7),
+    logHR = c(Treatment_1 = 0, Treatment_2 = -0.2, Treatment_3 = -0.5),
+    se_shift = c(Treatment_1 = 0, Treatment_2 = 0.2, Treatment_3 = 0.4)
   )
 
   dat <- generate_longitudinal_data(
-    demo, num_visits = 6, trt_map = trt_map,
-    adherence_type = "beta", outcome_type = "continuous",
+    demo,
+    num_visits = 6,
+    trt_map = trt_map,
+    adherence_type = "beta",
+    outcome_type = "continuous",
     non_linear_feature = TRUE
   )
 
@@ -23,15 +26,29 @@ test_that("non-linear feature is undetectable by linear regression", {
   expect_equal(dat$NL_Age_SideEffect, dat$Age * dat$SideEffect)
 
   # Fit a linear model WITHOUT the interaction
-  lm_additive <- lm(Outcome ~ Treatment + VisitNumber + Age + GenderMale +
-                       SideEffect + Biomarker + Compliant,
-                     data = dat)
+  lm_additive <- lm(
+    Outcome ~ Treatment +
+      VisitNumber +
+      Age +
+      GenderMale +
+      SideEffect +
+      Biomarker +
+      Compliant,
+    data = dat
+  )
 
   # Fit a linear model WITH the interaction
-  lm_interactive <- lm(Outcome ~ Treatment + VisitNumber + Age + GenderMale +
-                         SideEffect + Biomarker + Compliant +
-                         Age:SideEffect,
-                       data = dat)
+  lm_interactive <- lm(
+    Outcome ~ Treatment +
+      VisitNumber +
+      Age +
+      GenderMale +
+      SideEffect +
+      Biomarker +
+      Compliant +
+      Age:SideEffect,
+    data = dat
+  )
 
   # The interaction should be detected when explicitly included
   coef_interaction <- coef(lm_interactive)["Age:SideEffect"]
@@ -40,7 +57,7 @@ test_that("non-linear feature is undetectable by linear regression", {
   # The additive-only model should NOT find significant effects for Age
   # or SideEffect individually (they have no main effect in the DGP)
   p_age <- summary(lm_additive)$coefficients["Age", "Pr(>|t|)"]
-  p_se  <- summary(lm_additive)$coefficients["SideEffect", "Pr(>|t|)"]
+  p_se <- summary(lm_additive)$coefficients["SideEffect", "Pr(>|t|)"]
   # Both p-values should be > 0.05 (not significant) in most seeds
   # This is a probabilistic test; we check the additive model R-squared
   # is much lower than what a tree model can achieve.
@@ -48,17 +65,30 @@ test_that("non-linear feature is undetectable by linear regression", {
 
   # Fit a random forest (using base R for no extra deps in tests)
   set.seed(42)
- rf_fit <- randomForest::randomForest(
-    Outcome ~ Treatment + VisitNumber + Age + GenderMale +
-      SideEffect + Biomarker + Compliant,
-    data = dat, ntree = 200, importance = FALSE
+  rf_fit <- randomForest::randomForest(
+    Outcome ~ Treatment +
+      VisitNumber +
+      Age +
+      GenderMale +
+      SideEffect +
+      Biomarker +
+      Compliant,
+    data = dat,
+    ntree = 200,
+    importance = FALSE
   )
   r2_rf <- 1 - rf_fit$mse[200] / var(dat$Outcome)
 
   # Random forest R-squared should substantially exceed the additive LM
-  expect_true(r2_rf > r2_additive,
-              info = paste("RF R2:", round(r2_rf, 3),
-                           "vs additive LM R2:", round(r2_additive, 3)))
+  expect_true(
+    r2_rf > r2_additive,
+    info = paste(
+      "RF R2:",
+      round(r2_rf, 3),
+      "vs additive LM R2:",
+      round(r2_additive, 3)
+    )
+  )
 })
 
 test_that("NL interaction has no additive main effect in linear model", {
@@ -68,15 +98,20 @@ test_that("NL interaction has no additive main effect in linear model", {
   trt_map <- suppressWarnings(define_treatment_map(levels(demo$Treatment)))
 
   dat <- generate_longitudinal_data(
-    demo, num_visits = 4, trt_map = trt_map,
-    adherence_type = "binary", outcome_type = "continuous",
+    demo,
+    num_visits = 4,
+    trt_map = trt_map,
+    adherence_type = "binary",
+    outcome_type = "continuous",
     non_linear_feature = TRUE
   )
 
   # A model with only the NL interaction as predictor should have near-zero R^2
   m <- lm(Outcome ~ NL_Age_SideEffect, data = dat)
-  expect_true(abs(coef(m)["NL_Age_SideEffect"]) < 2,
-              info = "NL interaction main effect should be near zero")
+  expect_true(
+    abs(coef(m)["NL_Age_SideEffect"]) < 2,
+    info = "NL interaction main effect should be near zero"
+  )
 })
 
 test_that("non-linear feature works with binary outcome", {
@@ -85,8 +120,11 @@ test_that("non-linear feature works with binary outcome", {
   trt_map <- suppressWarnings(define_treatment_map(levels(demo$Treatment)))
 
   dat <- generate_longitudinal_data(
-    demo, num_visits = 4, trt_map = trt_map,
-    adherence_type = "binary", outcome_type = "binary",
+    demo,
+    num_visits = 4,
+    trt_map = trt_map,
+    adherence_type = "binary",
+    outcome_type = "binary",
     non_linear_feature = TRUE,
     nonlin_coefs = c("Age:SideEffect" = 0.20)
   )
@@ -101,8 +139,11 @@ test_that("non-linear feature works with TTE outcome", {
   trt_map <- suppressWarnings(define_treatment_map(levels(demo$Treatment)))
 
   result <- generate_longitudinal_data(
-    demo, num_visits = 5, trt_map = trt_map,
-    adherence_type = "binary", outcome_type = "tte",
+    demo,
+    num_visits = 5,
+    trt_map = trt_map,
+    adherence_type = "binary",
+    outcome_type = "tte",
     non_linear_feature = TRUE,
     nonlin_coefs = c("Age:SideEffect" = 0.15)
   )
@@ -118,8 +159,11 @@ test_that("nonlin_coefs warnings on malformed entries", {
 
   expect_warning(
     generate_longitudinal_data(
-      demo, num_visits = 3, trt_map = trt_map,
-      adherence_type = "binary", outcome_type = "continuous",
+      demo,
+      num_visits = 3,
+      trt_map = trt_map,
+      adherence_type = "binary",
+      outcome_type = "continuous",
       non_linear_feature = TRUE,
       nonlin_coefs = c("Age+SideEffect" = 0.15)
     ),
@@ -128,8 +172,11 @@ test_that("nonlin_coefs warnings on malformed entries", {
 
   expect_warning(
     generate_longitudinal_data(
-      demo, num_visits = 3, trt_map = trt_map,
-      adherence_type = "binary", outcome_type = "continuous",
+      demo,
+      num_visits = 3,
+      trt_map = trt_map,
+      adherence_type = "binary",
+      outcome_type = "continuous",
       non_linear_feature = TRUE,
       nonlin_coefs = c("FakeVar:SideEffect" = 0.15)
     ),
@@ -143,26 +190,35 @@ test_that("basis-breaking non-linear forms (3-way, step, quadratic, xor) work co
   trt_map <- suppressWarnings(define_treatment_map(levels(demo$Treatment)))
 
   nl_terms <- c(
-    "Age:SideEffect:Biomarker"   = 0.10,
-    "step(Age, 65):SideEffect"   = 0.25,
-    "I(Age^2)"                   = 0.05,
+    "Age:SideEffect:Biomarker" = 0.10,
+    "step(Age, 65):SideEffect" = 0.25,
+    "I(Age^2)" = 0.05,
     "xor(SideEffect, Compliant)" = 0.30
   )
 
   dat <- generate_longitudinal_data(
-    demo, num_visits = 4, trt_map = trt_map,
-    adherence_type = "binary", outcome_type = "continuous",
+    demo,
+    num_visits = 4,
+    trt_map = trt_map,
+    adherence_type = "binary",
+    outcome_type = "continuous",
     non_linear_feature = TRUE,
     nonlin_coefs = nl_terms
   )
 
   # Check 3-way interaction column
   expect_true("NL_Age_SideEffect_Biomarker" %in% names(dat))
-  expect_equal(dat$NL_Age_SideEffect_Biomarker, dat$Age * dat$SideEffect * dat$Biomarker)
+  expect_equal(
+    dat$NL_Age_SideEffect_Biomarker,
+    dat$Age * dat$SideEffect * dat$Biomarker
+  )
 
   # Check step threshold column
   expect_true("NL_step_Age_65_SideEffect" %in% names(dat))
-  expect_equal(dat$NL_step_Age_65_SideEffect, as.numeric(dat$Age > 65) * dat$SideEffect)
+  expect_equal(
+    dat$NL_step_Age_65_SideEffect,
+    as.numeric(dat$Age > 65) * dat$SideEffect
+  )
 
   # Check quadratic column
   expect_true("NL_I_Age_2" %in% names(dat))
@@ -170,7 +226,10 @@ test_that("basis-breaking non-linear forms (3-way, step, quadratic, xor) work co
 
   # Check xor logic column
   expect_true("NL_xor_SideEffect_Compliant" %in% names(dat))
-  expect_equal(dat$NL_xor_SideEffect_Compliant, as.numeric(as.logical(dat$SideEffect) != as.logical(dat$Compliant)))
+  expect_equal(
+    dat$NL_xor_SideEffect_Compliant,
+    as.numeric(as.logical(dat$SideEffect) != as.logical(dat$Compliant))
+  )
 })
 
 test_that("nonlin_coefs_adherence injects non-linear terms into adherence model", {
@@ -180,14 +239,22 @@ test_that("nonlin_coefs_adherence injects non-linear terms into adherence model"
 
   # Baseline without adherence non-linearity
   dat_base <- generate_longitudinal_data(
-    demo, num_visits = 4, trt_map = trt_map, seed = 123,
-    adherence_type = "beta", outcome_type = "continuous"
+    demo,
+    num_visits = 4,
+    trt_map = trt_map,
+    seed = 123,
+    adherence_type = "beta",
+    outcome_type = "continuous"
   )
 
   # With adherence non-linearity
   dat_nl_adh <- generate_longitudinal_data(
-    demo, num_visits = 4, trt_map = trt_map, seed = 123,
-    adherence_type = "beta", outcome_type = "continuous",
+    demo,
+    num_visits = 4,
+    trt_map = trt_map,
+    seed = 123,
+    adherence_type = "beta",
+    outcome_type = "continuous",
     nonlin_coefs_adherence = c("Age:SideEffect" = 0.5)
   )
 
@@ -205,15 +272,25 @@ test_that("nonlin_coefs_adherence distinguishes lagged Compliant from lagged Adh
   # inputs to the adherence non-linear term and must not silently alias to
   # the same value.
   dat_compliant_term <- generate_longitudinal_data(
-    demo, num_visits = 4, trt_map = trt_map, seed = 123,
-    adherence_type = "beta", outcome_type = "continuous",
+    demo,
+    num_visits = 4,
+    trt_map = trt_map,
+    seed = 123,
+    adherence_type = "beta",
+    outcome_type = "continuous",
     nonlin_coefs_adherence = c("Age:Compliant" = 0.5)
   )
   dat_adherence_term <- generate_longitudinal_data(
-    demo, num_visits = 4, trt_map = trt_map, seed = 123,
-    adherence_type = "beta", outcome_type = "continuous",
+    demo,
+    num_visits = 4,
+    trt_map = trt_map,
+    seed = 123,
+    adherence_type = "beta",
+    outcome_type = "continuous",
     nonlin_coefs_adherence = c("Age:Adherence" = 0.5)
   )
-  expect_false(identical(dat_compliant_term$Adherence, dat_adherence_term$Adherence))
+  expect_false(identical(
+    dat_compliant_term$Adherence,
+    dat_adherence_term$Adherence
+  ))
 })
-

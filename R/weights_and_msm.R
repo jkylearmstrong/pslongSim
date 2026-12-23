@@ -28,27 +28,33 @@
 #' dat_w <- compute_stabilized_iptw(dat)
 #' range(dat_w$w)
 #' @export
-compute_stabilized_iptw <- function(df,
-                                    c_var = "Compliant",
-                                    ps_var = "ps_hat",
-                                    visit_var = "VisitNumber",
-                                    id_var = "PatientID",
-                                    truncate = c(0.01, 0.99)) {
-  validate_columns(df, c(c_var, ps_var, visit_var, id_var), "compute_stabilized_iptw")
+compute_stabilized_iptw <- function(
+  df,
+  c_var = "Compliant",
+  ps_var = "ps_hat",
+  visit_var = "VisitNumber",
+  id_var = "PatientID",
+  truncate = c(0.01, 0.99)
+) {
+  validate_columns(
+    df,
+    c(c_var, ps_var, visit_var, id_var),
+    "compute_stabilized_iptw"
+  )
   validate_min_rows(df, 1L, "compute_stabilized_iptw")
 
   eps <- 1e-6
-  C  <- df[[c_var]]
-  
+  C <- df[[c_var]]
+
   if (is.factor(C)) {
     C <- as.numeric(as.character(C))
   } else {
     C <- as.numeric(C)
   }
-  
-  e  <- clamp(df[[ps_var]], eps, 1 - eps)
+
+  e <- clamp(df[[ps_var]], eps, 1 - eps)
   pM <- clamp(ave(C, df[[visit_var]], FUN = mean), eps, 1 - eps)
-  w_step  <- (pM^C) * ((1 - pM)^(1 - C)) / (e^C) / ((1 - e)^(1 - C))
+  w_step <- (pM^C) * ((1 - pM)^(1 - C)) / (e^C) / ((1 - e)^(1 - C))
 
   ord <- order(df[[id_var]], df[[visit_var]])
   w <- numeric(nrow(df))
@@ -136,24 +142,29 @@ fit_msm_gee_bin <- function(df_w) {
 
 #' @keywords internal
 .fit_msm_gee <- function(df_w, family, fn_name) {
-  validate_columns(df_w, c("Outcome", "Treatment", "VisitNumber",
-                           "PatientID", "w"), fn_name)
+  validate_columns(
+    df_w,
+    c("Outcome", "Treatment", "VisitNumber", "PatientID", "w"),
+    fn_name
+  )
   validate_min_rows(df_w, 10L, fn_name)
   df_w$.cluster_id <- as.numeric(factor(df_w$PatientID))
-  tryCatch({
-    geepack::geeglm(
-      Outcome ~ Treatment + VisitNumber,
-      id      = .cluster_id,
-      weights = w,
-      family  = family,
-      corstr  = "independence",
-      data    = df_w,
-      std.err = "san.se"
-    )
-  }, error = function(e) {
-    stop(fn_name, ": GEE model execution failed: ", e$message,
-         call. = FALSE)
-  })
+  tryCatch(
+    {
+      geepack::geeglm(
+        Outcome ~ Treatment + VisitNumber,
+        id = .cluster_id,
+        weights = w,
+        family = family,
+        corstr = "independence",
+        data = df_w,
+        std.err = "san.se"
+      )
+    },
+    error = function(e) {
+      stop(fn_name, ": GEE model execution failed: ", e$message, call. = FALSE)
+    }
+  )
 }
 
 #' Fit Cox MSM (Start-Stop Intervals) with Robust SEs
@@ -181,22 +192,30 @@ fit_msm_gee_bin <- function(df_w) {
 #' summary(cox_m)
 #' @export
 fit_msm_cox <- function(tte_ivl_w) {
-  validate_columns(tte_ivl_w, c("tstart", "tstop", "event",
-                                 "Treatment", "PatientID", "w"),
-                   "fit_msm_cox")
+  validate_columns(
+    tte_ivl_w,
+    c("tstart", "tstop", "event", "Treatment", "PatientID", "w"),
+    "fit_msm_cox"
+  )
   validate_min_rows(tte_ivl_w, 10L, "fit_msm_cox")
 
-  result <- tryCatch({
-    survival::coxph(
-      survival::Surv(tstart, tstop, event) ~ Treatment,
-      data    = tte_ivl_w,
-      weights = w,
-      robust  = TRUE,
-      cluster = PatientID
-    )
-  }, error = function(e) {
-    stop("fit_msm_cox: Cox model execution failed: ", e$message,
-         call. = FALSE)
-  })
+  result <- tryCatch(
+    {
+      survival::coxph(
+        survival::Surv(tstart, tstop, event) ~ Treatment,
+        data = tte_ivl_w,
+        weights = w,
+        robust = TRUE,
+        cluster = PatientID
+      )
+    },
+    error = function(e) {
+      stop(
+        "fit_msm_cox: Cox model execution failed: ",
+        e$message,
+        call. = FALSE
+      )
+    }
+  )
   result
 }

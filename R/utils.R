@@ -39,8 +39,11 @@ clamp <- function(x, lower, upper) {
 validate_columns <- function(df, cols, fn_name = sys.call(sys.parent())[[1]]) {
   missing <- setdiff(cols, names(df))
   if (length(missing) > 0L) {
-    stop(fn_name, ": missing required column(s): ",
-         paste(missing, collapse = ", "))
+    stop(
+      fn_name,
+      ": missing required column(s): ",
+      paste(missing, collapse = ", ")
+    )
   }
   invisible(NULL)
 }
@@ -52,9 +55,20 @@ validate_columns <- function(df, cols, fn_name = sys.call(sys.parent())[[1]]) {
 #' @param fn_name Name of the calling function.
 #' @return Invisible NULL.
 #' @keywords internal
-validate_min_rows <- function(df, min_rows, fn_name = sys.call(sys.parent())[[1]]) {
+validate_min_rows <- function(
+  df,
+  min_rows,
+  fn_name = sys.call(sys.parent())[[1]]
+) {
   if (nrow(df) < min_rows) {
-    stop(fn_name, ": requires at least ", min_rows, " row(s), got ", nrow(df), ".")
+    stop(
+      fn_name,
+      ": requires at least ",
+      min_rows,
+      " row(s), got ",
+      nrow(df),
+      "."
+    )
   }
   invisible(NULL)
 }
@@ -66,8 +80,14 @@ validate_min_rows <- function(df, min_rows, fn_name = sys.call(sys.parent())[[1]
 #' @keywords internal
 require_suggested <- function(pkg) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
-    stop("Package '", pkg, "' is required but not installed. ",
-         "Install it with install.packages('", pkg, "').")
+    stop(
+      "Package '",
+      pkg,
+      "' is required but not installed. ",
+      "Install it with install.packages('",
+      pkg,
+      "')."
+    )
   }
   invisible(NULL)
 }
@@ -101,13 +121,28 @@ sanitize_nl_col_name <- function(term_str) {
 #' @keywords internal
 parse_eval_nl_term <- function(term_str, df) {
   tokens <- unlist(regmatches(term_str, gregexpr("[A-Za-z0-9_]+", term_str)))
-  builtins <- c("step", "xor", "I", "c", "as", "numeric", "logical", "TRUE", "FALSE")
+  builtins <- c(
+    "step",
+    "xor",
+    "I",
+    "c",
+    "as",
+    "numeric",
+    "logical",
+    "TRUE",
+    "FALSE"
+  )
   cand_vars <- setdiff(tokens, builtins)
   cand_vars <- cand_vars[!grepl("^[0-9]+$", cand_vars)]
   missing_vars <- setdiff(cand_vars, names(df))
   if (length(missing_vars) > 0L) {
-    warning("nonlin_coefs: variable(s) ", paste(missing_vars, collapse = ", "),
-            " not in data, skipping '", term_str, "'.")
+    warning(
+      "nonlin_coefs: variable(s) ",
+      paste(missing_vars, collapse = ", "),
+      " not in data, skipping '",
+      term_str,
+      "'."
+    )
     return(NULL)
   }
 
@@ -115,18 +150,25 @@ parse_eval_nl_term <- function(term_str, df) {
   eval_env <- list2env(
     list(
       step = function(x, cut) as.numeric(x > cut),
-      xor  = function(x, y) as.numeric(as.logical(x) != as.logical(y))
+      xor = function(x, y) as.numeric(as.logical(x) != as.logical(y))
     ),
     parent = parent.frame()
   )
   res <- tryCatch(
     eval(parse(text = expr_text), envir = df, enclos = eval_env),
     error = function(e) {
-      warning("nonlin_coefs: failed to evaluate term '", term_str, "': ", e$message)
+      warning(
+        "nonlin_coefs: failed to evaluate term '",
+        term_str,
+        "': ",
+        e$message
+      )
       NULL
     }
   )
-  if (is.null(res)) return(NULL)
+  if (is.null(res)) {
+    return(NULL)
+  }
   as.numeric(res)
 }
 
@@ -134,14 +176,36 @@ parse_eval_nl_term <- function(term_str, df) {
 # Global variables to silence R CMD check NOTES for NSE / pipeline targets
 if (getRversion() >= "2.15.1") {
   utils::globalVariables(c(
-    "AtRisk", "PatientID", "w", "event", "tstop", "p_marg",
-    "demo", "trt_map", "dat_cont", "dat_bin", "dat_tte",
-    "ps_cont", "ps_bin", "ps_tte",
-    "dat_cont_w", "dat_bin_w", "tte_ivl_w",
-    "msm_cont", "msm_bin", "msm_cox",
-    "summary_cont", "summary_bin", "summary_cox",
-    "Compliant", "Treatment", "VisitNumber",
-    "Age", "GenderMale", "SideEffect", "Biomarker",
+    "AtRisk",
+    "PatientID",
+    "w",
+    "event",
+    "tstop",
+    "p_marg",
+    "demo",
+    "trt_map",
+    "dat_cont",
+    "dat_bin",
+    "dat_tte",
+    "ps_cont",
+    "ps_bin",
+    "ps_tte",
+    "dat_cont_w",
+    "dat_bin_w",
+    "tte_ivl_w",
+    "msm_cont",
+    "msm_bin",
+    "msm_cox",
+    "summary_cont",
+    "summary_bin",
+    "summary_cox",
+    "Compliant",
+    "Treatment",
+    "VisitNumber",
+    "Age",
+    "GenderMale",
+    "SideEffect",
+    "Biomarker",
     ".cluster_id"
   ))
 }

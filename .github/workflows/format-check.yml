@@ -1,0 +1,26 @@
+name: format-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  format-check:
+    runs-on: ubuntu-latest
+    name: format-check
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # To fix a failure, run `air format .` with this version and commit
+      - uses: posit-dev/setup-air@v1
+        with:
+          version: "0.13.0"
+
+      - name: Check formatting
+        run: air format . --check
