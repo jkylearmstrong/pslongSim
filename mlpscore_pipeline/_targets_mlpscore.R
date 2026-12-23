@@ -15,7 +15,7 @@ if (!requireNamespace("MLPScore", quietly = TRUE)) {
     "The target workflow in mlpscore_pipeline/ requires MLPScore for estimation."
   )
   message(
-    "Install it via: remotes::install_github('jkylearmstrong-temple/ML-PScore')"
+    "Install it via: remotes::install_github('jkylearmstrong/ML-PScore')"
   )
   message(
     "--------------------------------------------------------------------------------"
