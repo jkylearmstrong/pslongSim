@@ -28,7 +28,7 @@ be resolved if you install with development tools:
 ``` r
 
 # Install MLPScore from GitHub first
-devtools::install_github("jkylearmstrong-temple/ML-PScore")
+devtools::install_github("jkylearmstrong/ML-PScore")
 ```
 
 Dependency contract: `pslongSim` → `MLPScore` is *Suggests-only*;

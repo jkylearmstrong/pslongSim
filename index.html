@@ -72,7 +72,7 @@
 <p>This package has a development dependency on <strong>MLPScore</strong> for running the methods comparison pipeline. It is specified in <code>Suggests</code> and will be resolved if you install with development tools:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Install MLPScore from GitHub first</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"jkylearmstrong-temple/ML-PScore"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"jkylearmstrong/ML-PScore"</span><span class="op">)</span></span></code></pre></div>
 <p>Dependency contract: <code>pslongSim</code> → <code>MLPScore</code> is <em>Suggests-only</em>; <code>MLPScore</code> has no dependency on <code>pslongSim</code> in any DESCRIPTION field. The graph is acyclic by construction and guarded by <code>tests/testthat/test-separation.R</code>.</p>
 <div class="section level3">
 <h3 id="baseline-estimators">Baseline Estimators<a class="anchor" aria-label="anchor" href="#baseline-estimators"></a>

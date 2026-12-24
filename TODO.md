@@ -38,10 +38,8 @@ named `NL_*` columns, invariant tests, scenario knob in
 rejects packages with `Remotes:`. Fine for GitHub-only installs; revisit
 if submitting.
 
-**Repo name vs package name**: folder/repo is `pslongsim`, package is
-`pslongSim`, DESCRIPTION URL says `jkylearmstrong/pslongSim` while
-MLPScore’s Remotes points at `jkylearmstrong-temple/ML-PScore`. Unify
-owner + casing to avoid install confusion.
+**Repo name vs package name**: install instructions for both packages
+now use `jkylearmstrong/pslongSim` and `jkylearmstrong/ML-PScore`.
 
 ## Dependencies
 
