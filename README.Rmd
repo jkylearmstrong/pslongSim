@@ -47,7 +47,7 @@ This package has a development dependency on **MLPScore** for running the method
 
 ```r
 # Install MLPScore from GitHub first
-devtools::install_github("jkylearmstrong-temple/ML-PScore")
+devtools::install_github("jkylearmstrong/ML-PScore")
 ```
 
 Dependency contract: `pslongSim` → `MLPScore` is *Suggests-only*; `MLPScore` has no dependency on `pslongSim` in any DESCRIPTION field. The graph is acyclic by construction and guarded by `tests/testthat/test-separation.R`.

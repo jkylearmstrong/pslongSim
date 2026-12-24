@@ -19,9 +19,8 @@ All three belong in this package (DGP properties). Sharpened after code review o
 - [x] **Regenerate `man/`** with `devtools::document()`.
 - [ ] **`Remotes:` field must be removed before any CRAN submission** — CRAN rejects
       packages with `Remotes:`. Fine for GitHub-only installs; revisit if submitting.
-- [ ] **Repo name vs package name**: folder/repo is `pslongsim`, package is `pslongSim`,
-      DESCRIPTION URL says `jkylearmstrong/pslongSim` while MLPScore's Remotes points at
-      `jkylearmstrong-temple/ML-PScore`. Unify owner + casing to avoid install confusion.
+- [x] **Repo name vs package name**: install instructions for both packages now use
+      `jkylearmstrong/pslongSim` and `jkylearmstrong/ML-PScore`.
 
 ## Dependencies
 
