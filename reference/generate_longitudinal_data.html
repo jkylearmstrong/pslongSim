@@ -202,7 +202,10 @@ visit date.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>For continuous/binary outcomes: a <code>data.frame</code>. For TTE:
   a list with elements <code>long</code>, <code>tte_intervals</code>, and
-  <code>tte_subject</code>.</p>
+  <code>tte_subject</code>.  Times are in days, with time zero set
+  <code>visit_spacing_days</code> before each subject's first visit, so the
+  interval ending at the first visit has positive length and events at that
+  visit are kept by <code><a href="fit_msm_cox.html">fit_msm_cox</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="non-linear-feature">Non-linear feature<a class="anchor" aria-label="anchor" href="#non-linear-feature"></a></h2>

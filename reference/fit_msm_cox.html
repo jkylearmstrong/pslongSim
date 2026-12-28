@@ -81,28 +81,26 @@ start-stop interval data and robust (cluster-robust) standard errors.</p>
 <span class="r-in"><span><span class="va">ivl</span><span class="op">$</span><span class="va">ps_hat</span> <span class="op">&lt;-</span> <span class="va">ps</span><span class="op">$</span><span class="va">ps_hat</span></span></span>
 <span class="r-in"><span><span class="va">ivl_w</span> <span class="op">&lt;-</span> <span class="fu"><a href="compute_stabilized_iptw.html">compute_stabilized_iptw</a></span><span class="op">(</span><span class="va">ivl</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cox_m</span> <span class="op">&lt;-</span> <span class="fu">fit_msm_cox</span><span class="op">(</span><span class="va">ivl_w</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Stop time must be &gt; start time, NA created</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">cox_m</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Call:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> survival::coxph(formula = survival::Surv(tstart, tstop, event) ~ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Treatment, data = tte_ivl_w, weights = w, robust = TRUE, </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     cluster = PatientID)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   n= 221, number of events= 9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    (50 observations deleted due to missingness)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n= 271, number of events= 12 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                         coef exp(coef) se(coef) robust se      z Pr(&gt;|z|)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_2  0.3388    1.4032   0.6450    0.7097  0.477    0.633</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_3 -1.5311    0.2163   1.1683    1.1569 -1.324    0.186</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_2  0.4885    1.6298   0.6238    0.6635  0.736    0.462</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_3 -0.2280    0.7961   0.7381    0.7970 -0.286    0.775</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      exp(coef) exp(-coef) lower .95 upper .95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_2    1.4032     0.7126    0.3491     5.640</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_3    0.2163     4.6233    0.0224     2.088</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_2    1.6298     0.6136     0.444     5.983</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> TreatmentTreatment_3    0.7961     1.2561     0.167     3.796</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Concordance= 0.674  (se = 0.081 )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Likelihood ratio test= 4.11  on 2 df,   p=0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Wald test            = 2.75  on 2 df,   p=0.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Score (logrank) test = 3.45  on 2 df,   p=0.2,   Robust = 3.15  p=0.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Concordance= 0.587  (se = 0.09 )</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Likelihood ratio test= 1.33  on 2 df,   p=0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Wald test            = 1.06  on 2 df,   p=0.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Score (logrank) test = 1.38  on 2 df,   p=0.5,   Robust = 0.9  p=0.6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   (Note: the likelihood ratio and score tests assume independence of</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      observations within a cluster, the Wald and robust score tests do not).</span>

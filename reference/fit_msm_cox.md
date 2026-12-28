@@ -39,28 +39,26 @@ ps <- fit_ps_tidymodels(ivl, model = "glm")
 ivl$ps_hat <- ps$ps_hat
 ivl_w <- compute_stabilized_iptw(ivl)
 cox_m <- fit_msm_cox(ivl_w)
-#> Warning: Stop time must be > start time, NA created
 summary(cox_m)
 #> Call:
 #> survival::coxph(formula = survival::Surv(tstart, tstop, event) ~ 
 #>     Treatment, data = tte_ivl_w, weights = w, robust = TRUE, 
 #>     cluster = PatientID)
 #> 
-#>   n= 221, number of events= 9 
-#>    (50 observations deleted due to missingness)
+#>   n= 271, number of events= 12 
 #> 
 #>                         coef exp(coef) se(coef) robust se      z Pr(>|z|)
-#> TreatmentTreatment_2  0.3388    1.4032   0.6450    0.7097  0.477    0.633
-#> TreatmentTreatment_3 -1.5311    0.2163   1.1683    1.1569 -1.324    0.186
+#> TreatmentTreatment_2  0.4885    1.6298   0.6238    0.6635  0.736    0.462
+#> TreatmentTreatment_3 -0.2280    0.7961   0.7381    0.7970 -0.286    0.775
 #> 
 #>                      exp(coef) exp(-coef) lower .95 upper .95
-#> TreatmentTreatment_2    1.4032     0.7126    0.3491     5.640
-#> TreatmentTreatment_3    0.2163     4.6233    0.0224     2.088
+#> TreatmentTreatment_2    1.6298     0.6136     0.444     5.983
+#> TreatmentTreatment_3    0.7961     1.2561     0.167     3.796
 #> 
-#> Concordance= 0.674  (se = 0.081 )
-#> Likelihood ratio test= 4.11  on 2 df,   p=0.1
-#> Wald test            = 2.75  on 2 df,   p=0.3
-#> Score (logrank) test = 3.45  on 2 df,   p=0.2,   Robust = 3.15  p=0.2
+#> Concordance= 0.587  (se = 0.09 )
+#> Likelihood ratio test= 1.33  on 2 df,   p=0.5
+#> Wald test            = 1.06  on 2 df,   p=0.6
+#> Score (logrank) test = 1.38  on 2 df,   p=0.5,   Robust = 0.9  p=0.6
 #> 
 #>   (Note: the likelihood ratio and score tests assume independence of
 #>      observations within a cluster, the Wald and robust score tests do not).

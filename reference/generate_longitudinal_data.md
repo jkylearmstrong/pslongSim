@@ -153,7 +153,11 @@ generate_longitudinal_data(
 ## Value
 
 For continuous/binary outcomes: a `data.frame`. For TTE: a list with
-elements `long`, `tte_intervals`, and `tte_subject`.
+elements `long`, `tte_intervals`, and `tte_subject`. Times are in days,
+with time zero set `visit_spacing_days` before each subject's first
+visit, so the interval ending at the first visit has positive length and
+events at that visit are kept by
+[`fit_msm_cox`](https://jkylearmstrong.github.io/pslongSim/reference/fit_msm_cox.md).
 
 ## Non-linear feature
 

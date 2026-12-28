@@ -23,6 +23,18 @@
 - **Package website**: the pkgdown site is now deployed to GitHub Pages
   on every push to `main`.
 
+### Changed Results
+
+- **Time-to-event data now keeps first-visit events in the Cox model**:
+  each patient’s first interval used to start and end at day 0, so
+  [`fit_msm_cox()`](https://jkylearmstrong.github.io/pslongSim/reference/fit_msm_cox.md)
+  dropped it along with any event at that visit. Time zero is now
+  `visit_spacing_days` before the first visit. All `tstart` (after the
+  first interval), `tstop` and `tte_subject$time` values are larger by
+  `visit_spacing_days`, and Cox estimates change because the first-visit
+  events are included. The simulated visits and events themselves are
+  unchanged for a given seed.
+
 ### Development Infrastructure
 
 - **renv no longer activates automatically**: removed the project

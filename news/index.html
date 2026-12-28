@@ -55,6 +55,11 @@
 <strong>Package website</strong>: the pkgdown site is now deployed to GitHub Pages on every push to <code>main</code>.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="changed-results-development-version">Changed Results<a class="anchor" aria-label="anchor" href="#changed-results-development-version"></a></h3>
+<ul><li>
+<strong>Time-to-event data now keeps first-visit events in the Cox model</strong>: each patient’s first interval used to start and end at day 0, so <code><a href="../reference/fit_msm_cox.html">fit_msm_cox()</a></code> dropped it along with any event at that visit. Time zero is now <code>visit_spacing_days</code> before the first visit. All <code>tstart</code> (after the first interval), <code>tstop</code> and <code>tte_subject$time</code> values are larger by <code>visit_spacing_days</code>, and Cox estimates change because the first-visit events are included. The simulated visits and events themselves are unchanged for a given seed.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="development-infrastructure-development-version">Development Infrastructure<a class="anchor" aria-label="anchor" href="#development-infrastructure-development-version"></a></h3>
 <ul><li>
 <strong>renv no longer activates automatically</strong>: removed the project <code>.Rprofile</code>, so opening the project uses your normal R library. <code>renv.lock</code> stays for reproducible installs and the Docker image. Run <code>renv::activate()</code> to opt back in locally.</li>
