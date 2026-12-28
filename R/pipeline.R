@@ -64,85 +64,91 @@ make_default_simulation_targets <- function(
     all(unlist(ps_models[required_models], use.names = FALSE) %in% valid_models)
   )
 
+  # Targets run in a separate session where this function's arguments do not
+  # exist, so bquote() writes each argument's value, .(arg), into the command.
   list(
     # -- Demographics ----------------------------------------------------------
-    targets::tar_target(
-      demo,
-      generate_patient_data_demographic(
-        num_patients = num_patients,
-        n_cohorts = n_cohorts,
-        seed = seed_base
-      )
+    targets::tar_target_raw(
+      "demo",
+      bquote(generate_patient_data_demographic(
+        num_patients = .(num_patients),
+        n_cohorts = .(n_cohorts),
+        seed = .(seed_base)
+      ))
     ),
-    targets::tar_target(
-      trt_map,
-      {
+    targets::tar_target_raw(
+      "trt_map",
+      bquote({
         levels <- levels(demo$Treatment)
         define_treatment_map(
           levels = levels,
-          adh_shift = adh_shift,
-          out_effect = out_effect,
-          logHR = logHR,
-          se_shift = se_shift
+          adh_shift = .(adh_shift),
+          out_effect = .(out_effect),
+          logHR = .(logHR),
+          se_shift = .(se_shift)
         )
-      }
+      })
     ),
     # -- Data generation (3 outcome types) ------------------------------------
-    targets::tar_target(
-      dat_cont,
-      generate_longitudinal_data(
+    targets::tar_target_raw(
+      "dat_cont",
+      bquote(generate_longitudinal_data(
         patient_data = demo,
-        num_visits = num_visits,
-        seed = seed_base + 1L,
+        num_visits = .(num_visits),
+        seed = .(seed_base) + 1L,
         trt_map = trt_map,
         adherence_type = "beta",
         outcome_type = "continuous",
-        non_linear_feature = non_linear_feature,
-        nonlin_coefs = nonlin_coefs
-      )
+        non_linear_feature = .(non_linear_feature),
+        nonlin_coefs = .(nonlin_coefs)
+      ))
     ),
-    targets::tar_target(
-      dat_bin,
-      generate_longitudinal_data(
+    targets::tar_target_raw(
+      "dat_bin",
+      bquote(generate_longitudinal_data(
         patient_data = demo,
-        num_visits = num_visits,
-        seed = seed_base + 2L,
+        num_visits = .(num_visits),
+        seed = .(seed_base) + 2L,
         trt_map = trt_map,
         adherence_type = "binary",
         outcome_type = "binary",
-        non_linear_feature = non_linear_feature,
-        nonlin_coefs = nonlin_coefs
-      )
+        non_linear_feature = .(non_linear_feature),
+        nonlin_coefs = .(nonlin_coefs)
+      ))
     ),
-    targets::tar_target(
-      dat_tte,
-      generate_longitudinal_data(
+    targets::tar_target_raw(
+      "dat_tte",
+      bquote(generate_longitudinal_data(
         patient_data = demo,
-        num_visits = tte_visits,
-        seed = seed_base + 3L,
+        num_visits = .(tte_visits),
+        seed = .(seed_base) + 3L,
         trt_map = trt_map,
         adherence_type = "binary",
         outcome_type = "tte",
-        non_linear_feature = non_linear_feature,
-        nonlin_coefs = nonlin_coefs
-      )
+        non_linear_feature = .(non_linear_feature),
+        nonlin_coefs = .(nonlin_coefs)
+      ))
     ),
     # -- Propensity score models ----------------------------------------------
-    targets::tar_target(
-      ps_cont,
-      fit_ps_tidymodels(dat_cont, model = ps_models$continuous)
+    targets::tar_target_raw(
+      "ps_cont",
+      bquote(fit_ps_tidymodels(dat_cont, model = .(ps_models$continuous)))
     ),
-    targets::tar_target(
-      ps_bin,
-      fit_ps_tidymodels(dat_bin, model = ps_models$binary, tune_ps = FALSE)
-    ),
-    targets::tar_target(
-      ps_tte,
-      fit_ps_tidymodels(
-        filter_at_risk(dat_tte$tte_intervals),
-        model = ps_models$tte,
+    targets::tar_target_raw(
+      "ps_bin",
+      bquote(fit_ps_tidymodels(
+        dat_bin,
+        model = .(ps_models$binary),
         tune_ps = FALSE
-      )
+      ))
+    ),
+    targets::tar_target_raw(
+      "ps_tte",
+      bquote(fit_ps_tidymodels(
+        filter_at_risk(dat_tte$tte_intervals),
+        model = .(ps_models$tte),
+        tune_ps = FALSE
+      ))
     ),
     # -- IPTW weights ---------------------------------------------------------
     targets::tar_target(

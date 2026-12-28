@@ -1,5 +1,9 @@
 # pslongSim (development version)
 
+## Bug Fixes
+
+* **`targets::tar_make()` pipeline**: `make_default_simulation_targets()` now passes its argument values into the targets it creates. Previously every run stopped at the first target with "object 'num_patients' not found".
+
 ## Documentation
 
 * **Single README source**: `README.Rmd` is the only README source and renders to `README.md`. The generated `README.html` is no longer tracked in git. The README gains a "Related Packages" section, and its list of non-linear forms now renders as a list.
