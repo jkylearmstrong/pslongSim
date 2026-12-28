@@ -39,6 +39,11 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="pslongsim-development-version">pslongSim (development version)<a class="anchor" aria-label="anchor" href="#pslongsim-development-version"></a></h2>
 <div class="section level3">
+<h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>
+<strong><code><a href="https://docs.ropensci.org/targets/reference/tar_make.html" class="external-link">targets::tar_make()</a></code> pipeline</strong>: <code><a href="../reference/make_default_simulation_targets.html">make_default_simulation_targets()</a></code> now passes its argument values into the targets it creates. Previously every run stopped at the first target with “object ‘num_patients’ not found”.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
 <ul><li>
 <strong>Single README source</strong>: <code>README.Rmd</code> is the only README source and renders to <code>README.md</code>. The generated <code>README.html</code> is no longer tracked in git. The README gains a “Related Packages” section, and its list of non-linear forms now renders as a list.</li>

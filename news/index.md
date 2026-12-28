@@ -2,6 +2,15 @@
 
 ## pslongSim (development version)
 
+### Bug Fixes
+
+- **[`targets::tar_make()`](https://docs.ropensci.org/targets/reference/tar_make.html)
+  pipeline**:
+  [`make_default_simulation_targets()`](https://jkylearmstrong.github.io/pslongSim/reference/make_default_simulation_targets.md)
+  now passes its argument values into the targets it creates. Previously
+  every run stopped at the first target with “object ‘num_patients’ not
+  found”.
+
 ### Documentation
 
 - **Single README source**: `README.Rmd` is the only README source and
