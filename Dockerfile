@@ -57,5 +57,5 @@ COPY --from=builder /usr/local/lib/R/site-library /usr/local/lib/R/site-library
 # Copy package source and data
 COPY --from=builder /build /workspace
 
-# Default: R interactive session for manual testing
-CMD ["R", "--vanilla"]
+# Default: interactive R session. Not --vanilla, which would skip the image's package repository settings.
+CMD ["R", "--no-save"]

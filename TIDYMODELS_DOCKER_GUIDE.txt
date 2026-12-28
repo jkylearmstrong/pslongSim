@@ -72,7 +72,7 @@ Your `tune_ps` parameter uses 5-fold cross-validation with stratification. Consi
 **Key optimizations**:
 - Uses Rocker's prebuilt R 4.5.2 image, matching the R version in `renv.lock` (update both together)
 - Posit Package Manager binaries avoid lengthy compilation (especially important for tidymodels dependencies)
-- `.dockerignore` excludes `_targets/`, `docs/`, `.git/` to keep context size small
+- `.dockerignore` lists the files the image needs and ignores the rest, so local notes and results stay out
 - `renv.lock` ensures exact dependency versions across builds
 
 ### Building the Image
@@ -81,58 +81,37 @@ Your `tune_ps` parameter uses 5-fold cross-validation with stratification. Consi
 docker build -t pslongsim:latest .
 ```
 
-If the build times out (large tidymodels dependency tree), use Buildx for parallelism:
+The image builds natively on both Intel/AMD (`linux/amd64`) and ARM (`linux/arm64`, such as Apple silicon) machines. The `docker` GitHub workflow builds and tests it on both.
+
+To share the built image without a registry, save it to a file and load it on the other machine (same processor type):
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t pslongsim:latest .
+docker save -o pslongsim.tar pslongsim:latest
+docker load -i pslongsim.tar
 ```
 
 ### Running the Container
 
+The commands below work in PowerShell, macOS and Linux shells.
+
 **Interactive R session**:
 ```bash
-docker run -it pslongsim:latest
+docker run --rm -it pslongsim:latest
 ```
 
-**Run a specific script**:
+**Run the example script**:
 ```bash
-docker run --rm pslongsim:latest Rscript -e "targets::tar_make()"
+docker run --rm pslongsim:latest Rscript example/minimal.R
 ```
 
-**Bind-mount local code for development**: (the image holds only the packages in `renv.lock`, so install `devtools` in it first, here and in the Compose examples below):
+**Run the pipeline and keep its results** in `_targets/` on your machine (without the mount, they are deleted with the container):
 ```bash
-docker run --rm -v "$(pwd):/workspace" pslongsim:latest Rscript -e "devtools::test()"
+docker run --rm -v "${PWD}/_targets:/workspace/_targets" pslongsim:latest Rscript -e "targets::tar_make()"
 ```
 
-### Docker Compose (Optional)
-
-For coordinated testing + documentation builds:
-
-```yaml
-version: "3"
-services:
-  test:
-    build: .
-    volumes:
-      - .:/workspace
-    command: Rscript -e "devtools::test()"
-  
-  check:
-    build: .
-    volumes:
-      - .:/workspace
-    command: Rscript -e "devtools::check()"
-  
-  docs:
-    build: .
-    volumes:
-      - .:/workspace
-    command: Rscript -e "pkgdown::build_site()"
-```
-
-Then run:
+**Test local code changes**. The image holds only the packages in `renv.lock`, so this installs `testthat` first:
 ```bash
-docker compose up test check docs
+docker run --rm -v "${PWD}:/workspace" pslongsim:latest Rscript -e "install.packages('testthat')" -e "testthat::test_local()"
 ```
 
 ---
@@ -232,8 +211,8 @@ This ensures every commit is tested.
 
 **Docker Integration**:
 - Multi-stage build for efficiency
-- RSPM binaries to avoid long compilation times
-- Optional docker-compose for streamlined testing
+- Posit binaries to avoid long compilation times
+- A GitHub workflow that builds and tests the image
 
 **Next Steps**:
 1. Run the release workflow script to guide your 10-step process
