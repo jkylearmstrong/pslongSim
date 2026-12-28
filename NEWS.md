@@ -11,6 +11,7 @@
 
 * **renv no longer activates automatically**: removed the project `.Rprofile`, so opening the project uses your normal R library. `renv.lock` stays for reproducible installs and the Docker image. Run `renv::activate()` to opt back in locally.
 * **Continuous integration**: fixed dependency resolution in the `R-CMD-check` workflow, extended it to R oldrel-4, and added test coverage, formatting, pkgdown, and secret-scanning workflows.
+* **Docker image**: the runtime stage now installs Ubuntu security updates (`apt-get upgrade`).
 * **Formatting**: R code is now formatted with [air](https://posit-dev.github.io/air/).
 
 # pslongSim 0.3.9
