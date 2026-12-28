@@ -66,7 +66,7 @@
 <li>
 <strong>Continuous integration</strong>: fixed dependency resolution in the <code>R-CMD-check</code> workflow, extended it to R oldrel-4, and added test coverage, formatting, pkgdown, and secret-scanning workflows.</li>
 <li>
-<strong>Docker image</strong>: fixed the build, which failed because renv was never installed. The image now uses R 4.5.2, matching <code>renv.lock</code>, and takes every package from the lockfile. The runtime stage also installs Ubuntu security updates (<code>apt-get upgrade</code>). A new <code>docker</code> workflow builds and tests the image on Intel/AMD and ARM, and <code>.dockerignore</code> now lists what goes into the image, so local files stay out.</li>
+<strong>Docker image</strong>: fixed the build, which failed because renv was never installed. The image now uses R 4.5.2, matching <code>renv.lock</code>, and takes every package from the lockfile. The runtime stage also installs Ubuntu security updates (<code>apt-get upgrade</code>). A new <code>docker</code> workflow builds and tests the image on Intel/AMD and ARM, and <code>.dockerignore</code> now lists what goes into the image, so local files stay out. After the tests pass on <code>main</code>, the image is published to GitHub Container Registry and, once its credentials are set, Docker Hub.</li>
 <li>
 <strong>Formatting</strong>: R code is now formatted with <a href="https://posit-dev.github.io/air/" class="external-link">air</a>.</li>
 </ul></div>

@@ -49,7 +49,9 @@
   every package from the lockfile. The runtime stage also installs
   Ubuntu security updates (`apt-get upgrade`). A new `docker` workflow
   builds and tests the image on Intel/AMD and ARM, and `.dockerignore`
-  now lists what goes into the image, so local files stay out.
+  now lists what goes into the image, so local files stay out. After the
+  tests pass on `main`, the image is published to GitHub Container
+  Registry and, once its credentials are set, Docker Hub.
 - **Formatting**: R code is now formatted with
   [air](https://posit-dev.github.io/air/).
 
