@@ -3925,11 +3925,7 @@
       "Encoding": "UTF-8",
       "SystemRequirements": "GNU make, C++17",
       "Config/pak/sysreqs": "make",
-      "Repository": "https://dmlc.r-universe.dev",
-      "RemoteUrl": "https://github.com/dmlc/xgboost",
-      "RemoteRef": "release_3.2.0",
-      "RemoteSha": "7991260512353c8f408adf2e2cea1a0d0b4b4468",
-      "RemoteSubdir": "R-package",
+      "Repository": "CRAN",
       "Author": "Tianqi Chen [aut], Tong He [aut], Michael Benesty [aut], Vadim Khotilovich [aut], Yuan Tang [aut] (ORCID: <https://orcid.org/0000-0001-5243-233X>), Hyunsu Cho [aut], Kailong Chen [aut], Rory Mitchell [aut], Ignacio Cano [aut], Tianyi Zhou [aut], Mu Li [aut], Junyuan Xie [aut], Min Lin [aut], Yifeng Geng [aut], Yutian Li [aut], Jiaming Yuan [aut, cre], David Cortes [aut], XGBoost contributors [cph] (base XGBoost implementation)"
     },
     "yaml": {

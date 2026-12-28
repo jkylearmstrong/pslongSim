@@ -1,0 +1,47 @@
+name: docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ${{ matrix.os }}
+    name: docker (${{ matrix.platform }})
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest,    platform: amd64}
+          - {os: ubuntu-24.04-arm, platform: arm64}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t pslongsim .
+
+      - name: Check that packages match renv.lock
+        run: |
+          docker run --rm -i pslongsim Rscript - <<'EOF'
+          locked <- jsonlite::fromJSON("renv.lock", simplifyVector = FALSE)$Packages
+          ok <- vapply(locked, function(p) {
+            requireNamespace(p$Package, quietly = TRUE) && packageVersion(p$Package) == p$Version
+          }, logical(1))
+          if (!all(ok)) stop("Missing or different version: ", toString(names(locked)[!ok]))
+          EOF
+
+      - name: Run example
+        run: docker run --rm pslongsim Rscript example/minimal.R
+
+      - name: Run tests
+        run: |
+          docker run --rm pslongsim Rscript \
+            -e 'install.packages("testthat")' \
+            -e 'testthat::test_local(load_package = "installed", stop_on_failure = TRUE)'
