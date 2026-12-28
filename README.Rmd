@@ -41,6 +41,19 @@ You can install the development version of pslongSim from
 devtools::install_github("jkylearmstrong/pslongSim")
 ```
 
+### Docker
+
+A prebuilt image with R 4.5.2, pslongSim and the package versions in
+`renv.lock` is available for Intel/AMD and ARM machines:
+
+```bash
+docker run --rm -it ghcr.io/jkylearmstrong/pslongsim:latest
+```
+
+`latest` follows the `main` branch. See
+[TIDYMODELS_DOCKER_GUIDE.txt](TIDYMODELS_DOCKER_GUIDE.txt) for running
+the pipeline and keeping its results.
+
 ## Dependencies
 
 This package has a development dependency on **MLPScore** for running the methods comparison pipeline. It is specified in `Suggests` and will be resolved if you install with development tools:
