@@ -41,8 +41,9 @@ FROM rocker/r-ver:4.4.0
 
 WORKDIR /workspace
 
-# Install only runtime libraries (no dev tools)
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Install only runtime libraries (no dev tools). The upgrade brings in Ubuntu security fixes released since the
+# base image was built (rocker/r-ver:4.4.0 dates from June 2024).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     libxml2 \
     libssl3 \
     libcurl4 \
