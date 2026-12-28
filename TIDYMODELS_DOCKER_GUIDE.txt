@@ -75,6 +75,17 @@ Your `tune_ps` parameter uses 5-fold cross-validation with stratification. Consi
 - `.dockerignore` lists the files the image needs and ignores the rest, so local notes and results stay out
 - `renv.lock` ensures exact dependency versions across builds
 
+### Downloading the Image
+
+The `docker` GitHub workflow publishes the image after its tests pass on both platforms. `latest` follows `main`, and each release tag such as `v0.4.0` gets its own version (`0.4.0`):
+
+```bash
+docker pull ghcr.io/jkylearmstrong/pslongsim:latest
+docker tag ghcr.io/jkylearmstrong/pslongsim:latest pslongsim:latest
+```
+
+The second command gives the image the short name used below. For published results, use a release version or a digest rather than `latest`, which changes. The same image goes to Docker Hub when the repository has a `DOCKERHUB_USERNAME` variable and a `DOCKERHUB_TOKEN` secret.
+
 ### Building the Image
 
 ```bash
@@ -212,7 +223,7 @@ This ensures every commit is tested.
 **Docker Integration**:
 - Multi-stage build for efficiency
 - Posit binaries to avoid long compilation times
-- A GitHub workflow that builds and tests the image
+- A GitHub workflow that builds, tests and publishes the image
 
 **Next Steps**:
 1. Run the release workflow script to guide your 10-step process
