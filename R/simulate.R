@@ -121,7 +121,10 @@ generate_patient_data_demographic <- function(
 #'   visit date.
 #' @return For continuous/binary outcomes: a \code{data.frame}. For TTE:
 #'   a list with elements \code{long}, \code{tte_intervals}, and
-#'   \code{tte_subject}.
+#'   \code{tte_subject}.  Times are in days, with time zero set
+#'   \code{visit_spacing_days} before each subject's first visit, so the
+#'   interval ending at the first visit has positive length and events at that
+#'   visit are kept by \code{\link{fit_msm_cox}}.
 #' @seealso \code{\link{generate_patient_data_demographic}},
 #'   \code{\link{define_treatment_map}}, \code{\link{filter_at_risk}}
 #' @examples
@@ -529,7 +532,11 @@ generate_longitudinal_data <- function(
     rbind,
     lapply(by_pid, function(df_i) {
       df_i <- df_i[order(df_i$VisitNumber), ]
-      t_abs <- as.numeric(df_i$VisitDate - min(df_i$VisitDate))
+      # Time zero is one visit spacing before the first visit. Starting the
+      # clock at the first visit would give that visit a zero-length interval,
+      # which coxph() drops along with any event at that visit.
+      t_abs <- as.numeric(df_i$VisitDate - df_i$VisitDate[1L]) +
+        visit_spacing_days
       tstart <- c(0, head(t_abs, -1))
       tstop <- t_abs
       base <- data.frame(

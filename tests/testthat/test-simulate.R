@@ -369,3 +369,30 @@ test_that("treatment-confounder feedback shifts future covariates", {
   expect_false(identical(dat_nofb$Biomarker, dat_fb$Biomarker))
   expect_false(identical(dat_nofb$SideEffect, dat_fb$SideEffect))
 })
+
+test_that("Cox MSM keeps events at the first visit", {
+  skip_if_not_installed("MASS")
+  demo <- generate_patient_data_demographic(num_patients = 300, seed = 10)
+  trt_map <- suppressWarnings(define_treatment_map(levels(demo$Treatment)))
+  result <- generate_longitudinal_data(
+    demo,
+    num_visits = 4,
+    seed = 13,
+    trt_map = trt_map,
+    outcome_type = "tte",
+    visit_spacing_days = 28
+  )
+  ivl <- filter_at_risk(result$tte_intervals)
+  first <- ivl[ivl$VisitNumber == 1L, ]
+
+  expect_gt(sum(first$event), 0)
+  expect_true(all(first$tstart == 0))
+  expect_true(all(first$tstop == 28))
+  expect_true(all(ivl$tstop > ivl$tstart))
+  expect_true(all(result$tte_subject$time > 0))
+
+  ivl$w <- 1
+  expect_no_warning(cox <- fit_msm_cox(ivl))
+  expect_equal(cox$n, nrow(ivl))
+  expect_equal(cox$nevent, sum(ivl$event))
+})
