@@ -66,12 +66,12 @@ Your `tune_ps` parameter uses 5-fold cross-validation with stratification. Consi
 ### Dockerfile Strategy
 
 **Multi-stage build** (builder → runtime):
-1. **Builder stage**: Installs compile-time dependencies, pre-downloads tidymodels packages from RSPM (binary, faster)
+1. **Builder stage**: Installs compile-time dependencies, installs renv and restores the exact package versions in `renv.lock` (binaries from Posit Package Manager)
 2. **Runtime stage**: Slim image with only runtime libraries (no dev tools, no build overhead)
 
 **Key optimizations**:
-- Uses Rocker's prebuilt R 4.4.0 image (includes system libs for many packages)
-- RSPM binaries avoid lengthy compilation (especially important for tidymodels dependencies)
+- Uses Rocker's prebuilt R 4.5.2 image, matching the R version in `renv.lock` (update both together)
+- Posit Package Manager binaries avoid lengthy compilation (especially important for tidymodels dependencies)
 - `.dockerignore` excludes `_targets/`, `docs/`, `.git/` to keep context size small
 - `renv.lock` ensures exact dependency versions across builds
 
@@ -99,7 +99,7 @@ docker run -it pslongsim:latest
 docker run --rm pslongsim:latest Rscript -e "targets::tar_make()"
 ```
 
-**Bind-mount local code for development**:
+**Bind-mount local code for development**: (the image holds only the packages in `renv.lock`, so install `devtools` in it first, here and in the Compose examples below):
 ```bash
 docker run --rm -v "$(pwd):/workspace" pslongsim:latest Rscript -e "devtools::test()"
 ```
