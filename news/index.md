@@ -23,6 +23,8 @@
 - **Continuous integration**: fixed dependency resolution in the
   `R-CMD-check` workflow, extended it to R oldrel-4, and added test
   coverage, formatting, pkgdown, and secret-scanning workflows.
+- **Docker image**: the runtime stage now installs Ubuntu security
+  updates (`apt-get upgrade`).
 - **Formatting**: R code is now formatted with
   [air](https://posit-dev.github.io/air/).
 
