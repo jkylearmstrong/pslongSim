@@ -107,7 +107,10 @@ visit date.}
 \value{
 For continuous/binary outcomes: a \code{data.frame}. For TTE:
   a list with elements \code{long}, \code{tte_intervals}, and
-  \code{tte_subject}.
+  \code{tte_subject}.  Times are in days, with time zero set
+  \code{visit_spacing_days} before each subject's first visit, so the
+  interval ending at the first visit has positive length and events at that
+  visit are kept by \code{\link{fit_msm_cox}}.
 }
 \description{
 Simulates a longitudinal clinical trial dataset with treatment-driven
